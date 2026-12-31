@@ -34,6 +34,8 @@ bash thuc-nghiem/chuong07/chay.sh
 | Script | Đo gì | Biến điều chỉnh |
 |---|---|---|
 | `chuong01` | Heap và số luồng khi rảnh và khi có tải | |
+| `chuong02` | Số tệp, số dòng đổi khi thêm và xóa một khuyến mãi ở hai thiết kế (cần JDK 25, Maven, Python) | |
+| `chuong05` | Số vi phạm ranh giới qua từng bước chia module (cần JDK 25, Maven) | |
 | `chuong06` | JOIN, hai truy vấn, bảng đọc riêng | `SO_LAN` |
 | `chuong07` | Sự kiện sau khi tiến trình bị dừng đột ngột | `SO_DON`, `CHO` |
 | `chuong09` | Dung lượng, thời gian dựng lại của ba Dockerfile | |

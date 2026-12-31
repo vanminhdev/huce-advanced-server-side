@@ -1,0 +1,71 @@
+diff --git a/src/main/java/cuahang/donhang/noibo/DonHangRepository.java b/src/main/java/cuahang/donhang/noibo/DonHangRepository.java
+index 30db74c..da52bcb 100644
+--- a/src/main/java/cuahang/donhang/noibo/DonHangRepository.java
++++ b/src/main/java/cuahang/donhang/noibo/DonHangRepository.java
+@@ -11,5 +11,4 @@ public class DonHangRepository {
+     public DonHang luu(DonHang don) { ds.add(don); return don; }
+     public long maMoi() { return ds.size() + 1L; }
+     public List<DonHang> theoKhach(String khachId) { return ds.stream().filter(d -> d.khachId().equals(khachId)).toList(); }
+-    public int daBan(String sanPhamId) { return ds.stream().filter(d -> d.sanPhamId().equals(sanPhamId)).mapToInt(DonHang::soLuong).sum(); }
+ }
+diff --git a/src/main/java/cuahang/kho/noibo/KhoService.java b/src/main/java/cuahang/kho/noibo/KhoService.java
+index e5e87e1..aaec422 100644
+--- a/src/main/java/cuahang/kho/noibo/KhoService.java
++++ b/src/main/java/cuahang/kho/noibo/KhoService.java
+@@ -1,18 +1,13 @@
+ package cuahang.kho.noibo;
+ 
+-import cuahang.donhang.noibo.DonHangRepository;
+ import cuahang.kho.KhoApi;
+ import org.springframework.stereotype.Service;
+ 
+ @Service
+ class KhoService implements KhoApi {
+     private final SanPhamRepository sanPham;
+-    private final DonHangRepository donHang;
+ 
+-    public KhoService(SanPhamRepository sanPham, DonHangRepository donHang) {
+-        this.sanPham = sanPham;
+-        this.donHang = donHang;
+-    }
++    KhoService(SanPhamRepository sanPham) { this.sanPham = sanPham; }
+ 
+     @Override
+     public synchronized long giuHang(String sanPhamId, int soLuong) {
+@@ -22,6 +17,7 @@ class KhoService implements KhoApi {
+     }
+ 
+     public String tinhTrang(String sanPhamId) {
+-        return "tồn " + sanPham.tim(sanPhamId).ton() + ", đã bán " + donHang.daBan(sanPhamId);
++        var sp = sanPham.tim(sanPhamId);
++        return "tồn " + sp.ton() + ", đã bán " + sp.daBan();
+     }
+ }
+diff --git a/src/main/java/cuahang/kho/noibo/SanPham.java b/src/main/java/cuahang/kho/noibo/SanPham.java
+index 4927085..a146c0e 100644
+--- a/src/main/java/cuahang/kho/noibo/SanPham.java
++++ b/src/main/java/cuahang/kho/noibo/SanPham.java
+@@ -1,8 +1,8 @@
+ package cuahang.kho.noibo;
+ 
+-public record SanPham(String id, long donGia, int ton) {
++public record SanPham(String id, long donGia, int ton, int daBan) {
+     public SanPham bot(int soLuong) {
+         if (soLuong > ton) throw new IllegalStateException("Không đủ hàng");
+-        return new SanPham(id, donGia, ton - soLuong);
++        return new SanPham(id, donGia, ton - soLuong, daBan + soLuong);
+     }
+ }
+diff --git a/src/main/java/cuahang/kho/noibo/SanPhamRepository.java b/src/main/java/cuahang/kho/noibo/SanPhamRepository.java
+index f9c68c6..214fb80 100644
+--- a/src/main/java/cuahang/kho/noibo/SanPhamRepository.java
++++ b/src/main/java/cuahang/kho/noibo/SanPhamRepository.java
+@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
+ 
+ @Repository
+ public class SanPhamRepository {
+-    private final Map<String, SanPham> ds = new ConcurrentHashMap<>(Map.of("BUT", new SanPham("BUT", 5_000, 100)));
++    private final Map<String, SanPham> ds = new ConcurrentHashMap<>(Map.of("BUT", new SanPham("BUT", 5_000, 100, 0)));
+ 
+     public SanPham tim(String id) { return ds.get(id); }
+     public void luu(SanPham sp) { ds.put(sp.id(), sp); }

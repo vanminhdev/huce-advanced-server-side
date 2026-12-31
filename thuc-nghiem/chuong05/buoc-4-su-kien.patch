@@ -1,0 +1,91 @@
+diff --git a/src/main/java/cuahang/donhang/DonHangDaTao.java b/src/main/java/cuahang/donhang/DonHangDaTao.java
+new file mode 100644
+index 0000000..dc5d830
+--- /dev/null
++++ b/src/main/java/cuahang/donhang/DonHangDaTao.java
+@@ -0,0 +1,3 @@
++package cuahang.donhang;
++
++public record DonHangDaTao(long donHangId, String khachId, long tong) {}
+diff --git a/src/main/java/cuahang/donhang/noibo/DonHangRepository.java b/src/main/java/cuahang/donhang/noibo/DonHangRepository.java
+index da52bcb..4e3135f 100644
+--- a/src/main/java/cuahang/donhang/noibo/DonHangRepository.java
++++ b/src/main/java/cuahang/donhang/noibo/DonHangRepository.java
+@@ -10,5 +10,4 @@ public class DonHangRepository {
+ 
+     public DonHang luu(DonHang don) { ds.add(don); return don; }
+     public long maMoi() { return ds.size() + 1L; }
+-    public List<DonHang> theoKhach(String khachId) { return ds.stream().filter(d -> d.khachId().equals(khachId)).toList(); }
+ }
+diff --git a/src/main/java/cuahang/donhang/noibo/DonHangService.java b/src/main/java/cuahang/donhang/noibo/DonHangService.java
+index df0adf6..4cc91d5 100644
+--- a/src/main/java/cuahang/donhang/noibo/DonHangService.java
++++ b/src/main/java/cuahang/donhang/noibo/DonHangService.java
+@@ -1,25 +1,26 @@
+ package cuahang.donhang.noibo;
+ 
++import cuahang.donhang.DonHangDaTao;
+ import cuahang.kho.KhoApi;
+-import cuahang.tichdiem.noibo.TichDiemService;
++import org.springframework.context.ApplicationEventPublisher;
+ import org.springframework.stereotype.Service;
+ 
+ @Service
+-public class DonHangService {
++class DonHangService {
+     private final DonHangRepository donHang;
+     private final KhoApi kho;
+-    private final TichDiemService tichDiem;
++    private final ApplicationEventPublisher suKien;
+ 
+-    public DonHangService(DonHangRepository donHang, KhoApi kho, TichDiemService tichDiem) {
++    DonHangService(DonHangRepository donHang, KhoApi kho, ApplicationEventPublisher suKien) {
+         this.donHang = donHang;
+         this.kho = kho;
+-        this.tichDiem = tichDiem;
++        this.suKien = suKien;
+     }
+ 
+-    public DonHang tao(String khachId, String sanPhamId, int soLuong) {
++    DonHang tao(String khachId, String sanPhamId, int soLuong) {
+         long donGia = kho.giuHang(sanPhamId, soLuong);
+         var don = donHang.luu(new DonHang(donHang.maMoi(), khachId, sanPhamId, soLuong, donGia * soLuong));
+-        tichDiem.tinhLai(khachId);
++        suKien.publishEvent(new DonHangDaTao(don.id(), khachId, don.tong()));
+         return don;
+     }
+ }
+diff --git a/src/main/java/cuahang/tichdiem/noibo/TichDiemService.java b/src/main/java/cuahang/tichdiem/noibo/TichDiemService.java
+index 48ea77c..0305de7 100644
+--- a/src/main/java/cuahang/tichdiem/noibo/TichDiemService.java
++++ b/src/main/java/cuahang/tichdiem/noibo/TichDiemService.java
+@@ -1,22 +1,18 @@
+ package cuahang.tichdiem.noibo;
+ 
+-import cuahang.donhang.noibo.DonHang;
+-import cuahang.donhang.noibo.DonHangRepository;
++import cuahang.donhang.DonHangDaTao;
++import org.springframework.context.event.EventListener;
+ import org.springframework.stereotype.Service;
+ 
+ @Service
+-public class TichDiemService {
++class TichDiemService {
+     private final DiemThuongRepository diem;
+-    private final DonHangRepository donHang;
+ 
+-    public TichDiemService(DiemThuongRepository diem, DonHangRepository donHang) {
+-        this.diem = diem;
+-        this.donHang = donHang;
+-    }
++    TichDiemService(DiemThuongRepository diem) { this.diem = diem; }
+ 
+-    public void tinhLai(String khachId) {
+-        long tong = donHang.theoKhach(khachId).stream().mapToLong(DonHang::tong).sum();
+-        diem.luu(new DiemThuong(khachId, tong / 1_000));
++    @EventListener
++    synchronized void congDiem(DonHangDaTao don) {
++        diem.luu(new DiemThuong(don.khachId(), diem(don.khachId()) + don.tong() / 1_000));
+     }
+ 
+     public long diem(String khachId) { return diem.tim(khachId).diem(); }

@@ -11,7 +11,7 @@ bash trien_khai.sh "$IMAGE" 2>&1 | tail -1
 bash trien_khai.sh cuahang:loi 2>&1 | grep -v Container || true
 echo "Đang chạy: $(docker compose ps app --format '{{.Image}}')"
 until curl -fs http://127.0.0.1:18080/actuator/health >/dev/null; do sleep 1; done
-curl -sf -o /dev/null -H 'Content-Type: application/json' -d '{"khachId":"00000000-0000-0000-0000-0000000000aa","dong":[{"sanPhamId":"00000000-0000-0000-0000-000000000001","ten":"But","donGia":5000,"soLuong":1}]}' http://127.0.0.1:18080/api/don-hang
+curl -sf -H 'Content-Type: application/json' -d '{"khachId":"00000000-0000-0000-0000-0000000000aa","dong":[{"sanPhamId":"00000000-0000-0000-0000-000000000001","ten":"But","donGia":5000,"soLuong":1}]}' http://127.0.0.1:18080/api/don-hang >/dev/null
 DUMP="$(bash sao_luu.sh "$TAM")"; echo "Bản sao lưu: $(wc -c < "$DUMP") byte"
 docker compose down -v >/dev/null 2>&1; echo "Đã xóa máy cũ (container và volume)"
 t0=$(date +%s); docker compose up -d --wait db >/dev/null 2>&1; t1=$(date +%s)

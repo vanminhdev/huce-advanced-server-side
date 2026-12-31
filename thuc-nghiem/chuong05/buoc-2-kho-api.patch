@@ -1,0 +1,79 @@
+diff --git a/src/main/java/cuahang/donhang/noibo/DonHangService.java b/src/main/java/cuahang/donhang/noibo/DonHangService.java
+index 77c9544..df0adf6 100644
+--- a/src/main/java/cuahang/donhang/noibo/DonHangService.java
++++ b/src/main/java/cuahang/donhang/noibo/DonHangService.java
+@@ -1,25 +1,24 @@
+ package cuahang.donhang.noibo;
+ 
+-import cuahang.kho.noibo.SanPhamRepository;
++import cuahang.kho.KhoApi;
+ import cuahang.tichdiem.noibo.TichDiemService;
+ import org.springframework.stereotype.Service;
+ 
+ @Service
+ public class DonHangService {
+     private final DonHangRepository donHang;
+-    private final SanPhamRepository sanPham;
++    private final KhoApi kho;
+     private final TichDiemService tichDiem;
+ 
+-    public DonHangService(DonHangRepository donHang, SanPhamRepository sanPham, TichDiemService tichDiem) {
++    public DonHangService(DonHangRepository donHang, KhoApi kho, TichDiemService tichDiem) {
+         this.donHang = donHang;
+-        this.sanPham = sanPham;
++        this.kho = kho;
+         this.tichDiem = tichDiem;
+     }
+ 
+     public DonHang tao(String khachId, String sanPhamId, int soLuong) {
+-        var sp = sanPham.tim(sanPhamId);
+-        sanPham.luu(sp.bot(soLuong));
+-        var don = donHang.luu(new DonHang(donHang.maMoi(), khachId, sanPhamId, soLuong, sp.donGia() * soLuong));
++        long donGia = kho.giuHang(sanPhamId, soLuong);
++        var don = donHang.luu(new DonHang(donHang.maMoi(), khachId, sanPhamId, soLuong, donGia * soLuong));
+         tichDiem.tinhLai(khachId);
+         return don;
+     }
+diff --git a/src/main/java/cuahang/kho/KhoApi.java b/src/main/java/cuahang/kho/KhoApi.java
+new file mode 100644
+index 0000000..a837b62
+--- /dev/null
++++ b/src/main/java/cuahang/kho/KhoApi.java
+@@ -0,0 +1,6 @@
++package cuahang.kho;
++
++public interface KhoApi {
++    /** Trừ tồn kho và trả về đơn giá. */
++    long giuHang(String sanPhamId, int soLuong);
++}
+diff --git a/src/main/java/cuahang/kho/noibo/KhoService.java b/src/main/java/cuahang/kho/noibo/KhoService.java
+index d835354..e5e87e1 100644
+--- a/src/main/java/cuahang/kho/noibo/KhoService.java
++++ b/src/main/java/cuahang/kho/noibo/KhoService.java
+@@ -1,10 +1,11 @@
+ package cuahang.kho.noibo;
+ 
+ import cuahang.donhang.noibo.DonHangRepository;
++import cuahang.kho.KhoApi;
+ import org.springframework.stereotype.Service;
+ 
+ @Service
+-public class KhoService {
++class KhoService implements KhoApi {
+     private final SanPhamRepository sanPham;
+     private final DonHangRepository donHang;
+ 
+@@ -13,6 +14,13 @@ public class KhoService {
+         this.donHang = donHang;
+     }
+ 
++    @Override
++    public synchronized long giuHang(String sanPhamId, int soLuong) {
++        var sp = sanPham.tim(sanPhamId);
++        sanPham.luu(sp.bot(soLuong));
++        return sp.donGia();
++    }
++
+     public String tinhTrang(String sanPhamId) {
+         return "tồn " + sanPham.tim(sanPhamId).ton() + ", đã bán " + donHang.daBan(sanPhamId);
+     }
