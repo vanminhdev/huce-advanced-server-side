@@ -1,0 +1,9 @@
+FROM eclipse-temurin:25-jdk AS dung
+WORKDIR /src
+COPY . .
+RUN ./mvnw -q package -DskipTests
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=dung /src/target/app.jar ./
+ENTRYPOINT ["java", "-jar", "app.jar"]

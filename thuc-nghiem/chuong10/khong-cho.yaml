@@ -1,0 +1,4 @@
+services:
+  app:
+    depends_on: !override
+      db: {condition: service_started}

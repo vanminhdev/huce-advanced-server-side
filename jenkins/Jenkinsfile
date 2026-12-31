@@ -1,0 +1,32 @@
+pipeline {
+  agent any
+  environment {
+    IMAGE = "registry.example/cuahang:${env.GIT_COMMIT.take(12)}"
+  }
+  stages {
+    stage('Dựng và kiểm thử') {
+      steps { sh './mvnw -q verify' }
+      post { always { junit 'target/surefire-reports/*.xml' } }
+    }
+    stage('Tạo image') {
+      steps { sh 'docker build -t "$IMAGE" .' }
+    }
+    stage('Đẩy image') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'registry',
+            usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh 'echo "$P" | docker login registry.example -u "$U" --password-stdin'
+          sh 'docker push "$IMAGE"'
+        }
+      }
+    }
+    stage('Triển khai') {
+      when { branch 'main' }
+      steps {
+        sshagent(['may-chu-thu']) {
+          sh 'ssh trienkhai@may-chu "/opt/cuahang/trien_khai.sh $IMAGE"'
+        }
+      }
+    }
+  }
+}

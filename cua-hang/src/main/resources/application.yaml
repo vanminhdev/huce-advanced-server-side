@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:55432/cuahang}
+    username: ${DB_USER:cuahang}
+    password: ${DB_PASSWORD:mat-khau-thu}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: true
+      jdbc:
+        schema-initialization:
+          enabled: true
+server:
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+thanh-toan:
+  dia-chi: https://thanh-toan.example
+  thoi-gian-cho: 7s
