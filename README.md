@@ -7,7 +7,7 @@
 | `cua-hang/` | Ứng dụng Spring Boot 4.2, Spring Modulith 2.2, Java 25; kiểm thử minh họa SOLID, Clean Architecture, sự kiện, S3 | 1–7, 9, 12, 14 |
 | `trien-khai/` | Docker Compose, NGINX, systemd, script triển khai và sao lưu | 8, 10, 11, 15 |
 | `jenkins/` | Image Jenkins và `Jenkinsfile` | 13 |
-| `thuc-nghiem/` | Mỗi chương một script `chay.sh` | 1, 6, 7, 9, 10, 11, 12, 14, 15 |
+| `thuc-nghiem/` | Mỗi chương một script `chay.sh` | 1, 2, 5, 6, 7, 9–15 |
 
 ## Chạy kiểm thử
 
@@ -42,6 +42,7 @@ bash thuc-nghiem/chuong07/chay.sh
 | `chuong10` | Khởi động có và không có kiểm tra sức khỏe | `LAN` |
 | `chuong11` | Tỷ lệ lỗi khi dừng một bản ứng dụng | `GIAY`, `DUNG_LUC` |
 | `chuong12` | Tải tệp qua máy chủ và bằng URL ký sẵn | `MB`, `VUS`, `LAN` |
+| `chuong13` | Pipeline Jenkins: thay đổi đúng, thay đổi làm hỏng kiểm thử, thư viện đã có trong bộ nhớ đệm; dùng container đặc quyền | `GIU=1` để giữ Jenkins |
 | `chuong14` | Thứ tự ưu tiên của các nguồn cấu hình | |
 | `chuong15` | Triển khai, quay về bản cũ, sao lưu, phục hồi | |
 

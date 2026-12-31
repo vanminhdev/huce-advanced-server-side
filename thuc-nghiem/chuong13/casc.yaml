@@ -1,0 +1,18 @@
+jenkins:
+  numExecutors: 1
+  authorizationStrategy: unsecured
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword: { scope: GLOBAL, id: registry, username: day, password: "${MK_REGISTRY}" }
+          - basicSSHUserPrivateKey:
+              scope: GLOBAL
+              id: may-chu-thu
+              username: trienkhai
+              privateKeySource: { directEntry: { privateKey: "${readFile:/khoa/id}" } }
+jobs:
+  - script: |
+      multibranchPipelineJob('cuahang') {
+        branchSources { git { id('cuahang'); remote('/git/cuahang.git') } }
+      }
