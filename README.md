@@ -52,3 +52,7 @@ Script chỉ tạo và xóa container, mạng có tên bắt đầu bằng `tn`.
 
 - Mã phục vụ học tập. Trước khi dùng thật cần thay tên miền, mật khẩu, địa chỉ registry và rà soát bảo mật.
 - Không đưa tệp `.env`, khóa riêng hoặc bản sao lưu vào kho mã; `.gitignore` đã loại các tệp này.
+
+## Giấy phép
+
+Mã trong kho này theo giấy phép MIT, xem `LICENSE`.
